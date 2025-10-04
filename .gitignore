@@ -1,0 +1,47 @@
+# 環境変数ファイル（機密情報）
+.env
+*.env
+
+# 録音ファイル（プライベートな会議内容）
+recordings/
+*.wav
+*.mp3
+*.m4a
+*.flac
+
+# 文字起こしファイル（プライベートな会議内容）
+*_transcript.txt
+*_minutes.md
+
+# APIキーやトークンが含まれる可能性のあるファイル
+config.py
+secrets.py
+credentials.json
+
+# ログファイル
+*.log
+
+# Pythonキャッシュ
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# 仮想環境
+venv/
+env/
+.venv/
+
+# IDE設定
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+
+# テストファイル
+test_*.py
+*_test.py
