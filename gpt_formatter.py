@@ -9,6 +9,13 @@ from typing import Optional, Dict, List
 import logging
 from datetime import datetime
 
+# .envファイルの読み込み
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass  # python-dotenvがインストールされていない場合は無視
+
 # ログ設定
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -57,7 +64,11 @@ class GPTFormatter:
                 participants = ["参加者情報が不明です"]
             
             # GPT APIに送信するプロンプトを作成
-            system_prompt = self._create_system_prompt()
+            system_prompt = self._create_system_prompt().format(
+                meeting_title=meeting_title,
+                meeting_date=meeting_date,
+                participants="、".join(participants)
+            )
             user_prompt = self._create_user_prompt(
                 transcript_text, meeting_title, participants, meeting_date
             )
@@ -106,9 +117,9 @@ class GPTFormatter:
 # 会議議事録
 
 ## 基本情報
-- **会議名**: [会議名]
-- **日時**: [日付と時刻]
-- **参加者**: [参加者リスト]
+- **会議名**: {meeting_title}
+- **日時**: {meeting_date}
+- **参加者**: {participants}
 - **場所**: [会議場所またはオンライン]
 
 ## 議題・目的
@@ -143,7 +154,8 @@ class GPTFormatter:
 - 実際の内容がない場合は「該当なし」と記載してください
 - 参加者の発言は要約して記載してください
 - 重要な数値や具体的な情報は正確に記載してください
-- 日本語で記載してください"""
+- 日本語で記載してください
+- **重要**: 会議名は必ず指定された「{meeting_title}」を使用してください"""
     
     def _create_user_prompt(self, 
                            transcript_text: str, 
@@ -158,14 +170,15 @@ class GPTFormatter:
         return f"""以下の文字起こしテキストを議事録フォーマットに整形してください。
 
 **会議情報**:
-- 会議名: {meeting_title}
+- 会議名: {meeting_title} ← この会議名を必ず議事録に使用してください
 - 日時: {meeting_date}
 - 参加者: {participants_str}
 
 **文字起こしテキスト**:
 {transcript_text}
 
-上記のシステムプロンプトに従って、構造化された議事録を作成してください。"""
+上記のシステムプロンプトに従って、構造化された議事録を作成してください。
+**重要**: 議事録の会議名欄には必ず「{meeting_title}」を記載してください。"""
     
     def save_formatted_minutes(self, 
                               formatted_result: Dict[str, str], 
